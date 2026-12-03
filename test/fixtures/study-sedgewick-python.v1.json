@@ -1,0 +1,75 @@
+{
+  "schema": "personal-study-sedgewick-python.v1",
+  "baseFixtureSha256": "a18b6c8cc0a017e88dc19bcd7214955f9df168485aee3f0ceea5763e24c6771a",
+  "byHost": {
+    "darwin/arm64": {
+      "files": {
+        "_astro/SedgewickFirstMatchInteractive.BW7F3GWB.js": {
+          "bytes": 1991,
+          "sha256": "bf22d747f4fe24633a21eedee5caddae3ef48fb8968fa73799416e0e7e4c19b3"
+        },
+        "sitemap-0.xml": {
+          "bytes": 4591,
+          "sha256": "321c56681465064d5042e922259873ce74af73da4e5cf242474490de4a1b2a7d"
+        },
+        "study/goodrich-ch4-ex6-harmonic-typescript/index.html": {
+          "bytes": 13643,
+          "sha256": "8b7b282d14814bdf7080ccdd379eb004187564d111c7468315deb15b16afb8c6"
+        },
+        "study/goodrich-ch4-ex6-harmonic/index.html": {
+          "bytes": 24771,
+          "sha256": "e03f5c18b168642ffbcdde368974b76d42ebe34b6d6150c74cc46f26e5419be7"
+        },
+        "study/lehman-ch3-p4/index.html": {
+          "bytes": 37217,
+          "sha256": "a73098561e5ce7a63ebf6e0741b18e55eed3321f09877ee59a8c2ddc120f8fed"
+        },
+        "study/rosen-de-morgan-javascript/index.html": {
+          "bytes": 14164,
+          "sha256": "0dc1102b7a5a7fcf4426e6a81de70785a74a9012d102d5ad308d4e8bb4b667b6"
+        },
+        "study/sedgewick-ch1-s4-ex10-python/index.html": {
+          "bytes": 18013,
+          "sha256": "b5ad8e7c4b89cb0584eb446378be16163eb9142aa8d65e6965ff8dde62908f8c"
+        },
+        "study/sedgewick-ch1-s4-ex10/index.html": {
+          "bytes": 12346,
+          "sha256": "a320433e08d62fa22cd4fbe724493ed41cf726ba1c47183e37391bbb79e26a22"
+        }
+      },
+      "normalizedStudyCss": {
+        "study/goodrich-ch4-ex6-harmonic/index.html": {
+          "sha256": "790c7d04ad0cea66a7a1731a97b621ac81e806d771f3df784baa556ca590fbc1"
+        },
+        "study/sedgewick-ch1-s4-ex10/index.html": {
+          "sha256": "4bed43caea31884e8ad1484cec23e5725fc8b2ff9989538e3cb6a65a894f5774"
+        }
+      }
+    },
+    "linux/x64": {
+      "files": {
+        "_astro/SedgewickFirstMatchInteractive.BW7F3GWB.js": {
+          "bytes": 1991,
+          "sha256": "bf22d747f4fe24633a21eedee5caddae3ef48fb8968fa73799416e0e7e4c19b3"
+        },
+        "sitemap-0.xml": {
+          "bytes": 4591,
+          "sha256": "321c56681465064d5042e922259873ce74af73da4e5cf242474490de4a1b2a7d"
+        },
+        "study/sedgewick-ch1-s4-ex10-python/index.html": {
+          "bytes": 18013,
+          "sha256": "178681e8c8dccdfb4b3f468d8746a982b4fb51f2f4535219c3208046017cb6a9"
+        },
+        "study/sedgewick-ch1-s4-ex10/index.html": {
+          "bytes": 12346,
+          "sha256": "a320433e08d62fa22cd4fbe724493ed41cf726ba1c47183e37391bbb79e26a22"
+        }
+      },
+      "normalizedStudyCss": {
+        "study/sedgewick-ch1-s4-ex10/index.html": {
+          "sha256": "4bed43caea31884e8ad1484cec23e5725fc8b2ff9989538e3cb6a65a894f5774"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+---
+import Site from '../../layouts/Site.astro';
+import '../../styles/study.css';
+import source from '../../study/sedgewick-first-match.py?raw';
+import {
+  SEDGEWICK_RUNNER_ORIGIN,
+  SedgewickFirstMatchInteractive,
+} from '../../study/SedgewickFirstMatchInteractive';
+
+const title = 'First matching index in Python — Sam Lair';
+const description = 'Try the first-match binary search from Sedgewick’s Algorithms in a bounded Python editor.';
+const contentSecurityPolicy = [
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "worker-src blob:",
+  "connect-src 'self' " + SEDGEWICK_RUNNER_ORIGIN,
+  "frame-src " + SEDGEWICK_RUNNER_ORIGIN,
+].join('; ');
+---
+
+<Site title={title} description={description} contentSecurityPolicy={contentSecurityPolicy}>
+  <article class="article study-article glass">
+    <a class="back-link" href="/study/sedgewick-ch1-s4-ex10/">← First matching index in Java</a>
+    <h1>First matching index in Python</h1>
+    <p class="article-lead">Sedgewick, Chapter 1, Section 1.4, Exercise 10. Search an ascending list and return the earliest index that contains the key.</p>
+    <p>In <code>[1, 4, 4, 4, 9]</code>, the first <code>4</code> is at index <code>1</code>. When the midpoint matches, the search keeps that position as a candidate and narrows the interval to the left.</p>
+    <p>The Python loop preserves the Java algorithm and its logarithmic number of search comparisons. The lesson first takes a linear pass to check the input. It rejects an empty list before entering the search. Python integers can grow beyond 32 bits, so the lesson bounds every value to Java’s signed <code>int</code> range. The midpoint uses Python’s floor division, which agrees with Java’s integer division for the nonnegative interval length.</p>
+    <details>
+      <summary>Read the Python source</summary>
+      <pre><code>{source}</code></pre>
+    </details>
+    <SedgewickFirstMatchInteractive client:visible source={source} />
+    <section class="study-provenance" aria-labelledby="sedgewick-python-provenance">
+      <h2 id="sedgewick-python-provenance">Source and licensing</h2>
+      <p>Python adaptation of Samuel Lair’s <a href="https://github.com/lair001/sedgewick-algs4/blob/7ade7f51594a3002124cc71a52b06b52a5837fcc/examples-and-solutions/src/main/com/sllair/sedg/algs4/solutions/exercises/ch1/s4/Ex10.java">selected Java solution</a> under <a href="/study/licenses/lehman-GPL-3.0.txt">GPL-3.0</a>. The <a href="/study/provenance/sedgewick-ch1-s4-ex10.json">Java provenance record</a> identifies the original method and license scope. <a href="/study/licenses/codemirror-NOTICES.txt">CodeMirror notices</a>.</p>
+    </section>
+  </article>
+</Site>

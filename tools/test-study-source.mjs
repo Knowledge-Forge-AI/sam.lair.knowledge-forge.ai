@@ -25,6 +25,15 @@ const editorFixturePath = "test/fixtures/study-editor-lifecycle.v1.json";
 const editorFixtureSha256 = "8a07f5b6736d904aaf1397b07e3eb3bbc4680e7168f6afb3b936efbe570b6346";
 const joinedFixturePath = "test/fixtures/study-editor-rosen.v1.json";
 const joinedFixtureSha256 = "a18b6c8cc0a017e88dc19bcd7214955f9df168485aee3f0ceea5763e24c6771a";
+const sedgewickFixturePath = "test/fixtures/study-sedgewick-python.v1.json";
+const sedgewickFixtureSha256 = "5452f51176dac9af56c4ad4f03571ee2745c0d2f96dca236c78b2eaebbcd78a5";
+const sedgewickPythonPaths = [
+  "src/pages/study/sedgewick-ch1-s4-ex10-python.astro",
+  "src/study/SedgewickFirstMatchInteractive.tsx",
+  "src/study/sedgewick-first-match.py",
+];
+const sedgewickPythonRoute = "study/sedgewick-ch1-s4-ex10-python/index.html";
+const sedgewickPythonBundle = "_astro/SedgewickFirstMatchInteractive.BW7F3GWB.js";
 const rosenJavaScriptPaths = [
   "src/pages/study/rosen-de-morgan-javascript.astro",
   "src/study/RosenDeMorganInteractive.tsx",
@@ -176,6 +185,7 @@ let editorPins = null;
 let editorGoodrichUrl = null;
 let editorBasePins = null;
 let joinedProfile = false;
+let sedgewickProfile = false;
 const host = process.platform + "/" + process.arch;
 if (successor) {
   const ubuntuBytes = publicSourceBytes(ubuntuFixturePath);
@@ -253,6 +263,39 @@ if (successor) {
     && binding.dependencies.astro === successor.toolchain.astro, "TYPESCRIPT_SUCCESSOR_TOOLCHAIN");
 }
 check(!existsSync(join(root, joinedFixturePath)) || joinedProfile, "EDITOR_ROSEN_FIXTURE_WITHOUT_BASE");
+if (existsSync(join(root, sedgewickFixturePath))) {
+  check(joinedProfile, "SEDGEWICK_PYTHON_FIXTURE_WITHOUT_BASE");
+  const sedgewickBytes = publicSourceBytes(sedgewickFixturePath);
+  check(sha256(sedgewickBytes) === sedgewickFixtureSha256, "SEDGEWICK_PYTHON_FIXTURE_HASH");
+  const sedgewick = JSON.parse(sedgewickBytes);
+  check(sedgewick.schema === "personal-study-sedgewick-python.v1"
+    && sedgewick.baseFixtureSha256 === joinedFixtureSha256
+    && Object.keys(sedgewick.byHost).length === 2
+    && Object.hasOwn(sedgewick.byHost, "darwin/arm64")
+    && Object.hasOwn(sedgewick.byHost, "linux/x64"), "SEDGEWICK_PYTHON_FIXTURE_BINDING");
+  const replacementPaths = ["sitemap-0.xml", "study/sedgewick-ch1-s4-ex10/index.html"];
+  if (host === "darwin/arm64") replacementPaths.push(
+    "study/goodrich-ch4-ex6-harmonic-typescript/index.html",
+    "study/goodrich-ch4-ex6-harmonic/index.html",
+    "study/lehman-ch3-p4/index.html",
+    "study/rosen-de-morgan-javascript/index.html",
+  );
+  const additions = [sedgewickPythonRoute, sedgewickPythonBundle];
+  const delta = sedgewick.byHost[host];
+  const normalizedPaths = replacementPaths.filter((path) => Object.hasOwn(editorPins.normalizedStudyCss, path));
+  check(Object.keys(delta.files).length === replacementPaths.length + additions.length
+    && replacementPaths.every((path) => Object.hasOwn(editorPins.files, path) && Object.hasOwn(delta.files, path))
+    && additions.every((path) => !Object.hasOwn(editorPins.files, path) && Object.hasOwn(delta.files, path))
+    && Object.keys(delta.normalizedStudyCss).length === normalizedPaths.length
+    && normalizedPaths.every((path) => Object.hasOwn(delta.normalizedStudyCss, path)), "SEDGEWICK_PYTHON_OUTPUT_SCOPE");
+  editorPins = {
+    ...editorPins,
+    files: { ...editorPins.files, ...delta.files },
+    normalizedStudyCss: { ...editorPins.normalizedStudyCss, ...delta.normalizedStudyCss },
+    pagesWithStudyLink: editorPins.pagesWithStudyLink + 1,
+  };
+  sedgewickProfile = true;
+}
 const sourceBuild = readFileSync(join(root, "tools/build-study-source.mjs"), "utf8");
 
 check(packageJson.scripts.predev === "node tools/build-study-source.mjs && node tools/build-study-slices13.mjs"
@@ -265,7 +308,8 @@ check(existsSync(sourceBuilderPath) && existsSync(slicesBuilderPath) && existsSy
 const publicProjectionPaths = [...fixture.publicProjectionPaths,
   ...(successor ? [...successor.newProjectionPaths, ubuntuFixturePath, rosenFixturePath, typescriptCacheFixturePath, keyboardFixturePath] : []),
   ...(editorPins ? [editorFixturePath] : []),
-  ...(joinedProfile ? [...rosenJavaScriptPaths, joinedFixturePath] : [])];
+  ...(joinedProfile ? [...rosenJavaScriptPaths, joinedFixturePath] : []),
+  ...(sedgewickProfile ? [...sedgewickPythonPaths, sedgewickFixturePath] : [])];
 check(Array.isArray(publicProjectionPaths)
   && publicProjectionPaths.includes("tools/test-study-source.mjs")
   && publicProjectionPaths.includes("tools/study-goodrich-island-uid.mjs")
@@ -274,7 +318,9 @@ check(Array.isArray(publicProjectionPaths)
 const publicProjection = explicitPublicProjection(publicProjectionPaths)
   .filter((record) => record.path !== "tools/test-study-source.mjs");
 const publicProjectionAggregate = sha256(Buffer.from(publicProjection.map((record) => `${record.sha256}  ${record.path}\n`).join("")));
-const expectedProjection = joinedProfile
+const expectedProjection = sedgewickProfile
+  ? { count: 166, bytes: 1293187, sha256: "1ecaf4e3436f1f93d360ff8a79a77959cc74747a45ad513683d89adbcad42ed3" }
+  : joinedProfile
   ? { count: 162, bytes: 1283346, sha256: "4f6ab2f468b332f2005ac0c688bf814c2ee31931bf038aa77c87246c3afaae93" }
   : editorPins
   ? { count: 158, bytes: 1218139, sha256: "46b67b10812174264c06b16ee616140e5c5e196c3856f6cac12db00fd8e8d092" }
@@ -303,8 +349,8 @@ check(lessonChecks.status === 0 && lessonChecks.stdout.includes('"status":"PASS"
 
 const outputFiles = walkFiles(outputRoot);
 const outputByPath = new Map(outputFiles.map((record) => [record.path, record]));
-check(outputFiles.length === (joinedProfile ? 170 : successor?.output.fileCount ?? 163), "OUTPUT_FILE_COUNT");
-check(outputFiles.filter((record) => record.path.endsWith(".html")).length === (joinedProfile ? 51 : successor?.output.htmlPages ?? 49), "OUTPUT_HTML_COUNT");
+check(outputFiles.length === (sedgewickProfile ? 172 : joinedProfile ? 170 : successor?.output.fileCount ?? 163), "OUTPUT_FILE_COUNT");
+check(outputFiles.filter((record) => record.path.endsWith(".html")).length === (sedgewickProfile ? 52 : joinedProfile ? 51 : successor?.output.htmlPages ?? 49), "OUTPUT_HTML_COUNT");
 if (successor) {
   if (editorPins) {
     check(Object.keys(editorPins.files).length === outputFiles.length, "EDITOR_OUTPUT_INVENTORY");
@@ -484,6 +530,18 @@ for (const routeHtml of [goodrichRoute, rosenRoute]) {
 }
 check(sedgewickRoute.includes('href="/study/licenses/lehman-GPL-3.0.txt"')
   && sedgewickRoute.includes('href="/study/licenses/katex-LICENSE.txt"'), "SLICES13_SEDGEWICK_LICENSE_LINKS");
+if (sedgewickProfile) {
+  const html = readFileSync(join(outputRoot, sedgewickPythonRoute), "utf8");
+  check(sedgewickRoute.includes('href="/study/sedgewick-ch1-s4-ex10-python/"')
+    && html.includes('href="/study/sedgewick-ch1-s4-ex10/"')
+    && html.includes(`component-url="/${sedgewickPythonBundle}"`)
+    && html.includes('component-export="SedgewickFirstMatchInteractive"')
+    && html.includes('client="visible"')
+    && html.includes(`frame-src ${runnerConfig.runnerOrigin}`)
+    && html.includes('href="/study/licenses/lehman-GPL-3.0.txt"')
+    && html.includes('href="/study/licenses/codemirror-NOTICES.txt"')
+    && !html.includes("pyodide") && !html.includes("typescript-5"), "SEDGEWICK_PYTHON_RUNTIME_BINDING");
+}
 check(fixture.goodrichEditor.schema === "personal-study-goodrich-editor.v1" && fixture.goodrichEditor.route === "study/goodrich-ch4-ex6-harmonic/index.html" && fixture.goodrichEditor.positiveIntegerMaximum === 8, "GOODRICH_EDITOR_FIXTURE");
 check(fixture.goodrichUidPolicy.schema === "personal-study-goodrich-uid-comparison.v1"
   && fixture.goodrichUidPolicy.route === fixture.goodrichEditor.route
@@ -658,6 +716,7 @@ const receipt = {
   sourceBinding: finalBinding,
   ...(successor ? { typescriptSuccessor: { host, ubuntuOutputPins: Boolean(ubuntuDelta) } } : {}),
   ...(editorPins ? { editorLifecycle: { host, comparison: "exact-bytes", ...(joinedProfile ? { rosenJavaScript: true } : {}) } } : {}),
+  ...(sedgewickProfile ? { sedgewickPython: { host, comparison: "exact-bytes" } } : {}),
   output: { files: outputFiles.length, htmlPages: outputFiles.filter((record) => record.path.endsWith(".html")).length, manifestSha256: outputManifestSha256 },
   baseline: { files: fixture.output.fileCount, htmlPages: fixture.output.htmlPages, manifestSha256: fixture.output.manifestSha256 },
   intentionalShellDelta: { studyLink: "/study/", baselinePagesWithStudyLink: fixture.shell.studyLinkBaselinePages, outputPagesWithStudyLink, allOutputPagesWithStudyLink, note: "The existing Study navigation link now points to the new static index; authored headings and ordinary articles were preserved." },
