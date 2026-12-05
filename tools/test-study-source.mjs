@@ -34,6 +34,9 @@ const sedgewickPythonPaths = [
 ];
 const sedgewickPythonRoute = "study/sedgewick-ch1-s4-ex10-python/index.html";
 const sedgewickPythonBundle = "_astro/SedgewickFirstMatchInteractive.BW7F3GWB.js";
+const sedgewickInputGuideFixturePath = "test/fixtures/study-sedgewick-input-guidance.v1.json";
+const sedgewickInputGuideFixtureSha256 = "bf1f910b2af41a9316cb3a504c6b859259618b296023c851377f3e1ecb21cead";
+const sedgewickInputGuideBundle = "_astro/SedgewickFirstMatchInteractive.DAqD-xra.js";
 const rosenJavaScriptPaths = [
   "src/pages/study/rosen-de-morgan-javascript.astro",
   "src/study/RosenDeMorganInteractive.tsx",
@@ -186,6 +189,7 @@ let editorGoodrichUrl = null;
 let editorBasePins = null;
 let joinedProfile = false;
 let sedgewickProfile = false;
+let sedgewickInputGuideProfile = false;
 const host = process.platform + "/" + process.arch;
 if (successor) {
   const ubuntuBytes = publicSourceBytes(ubuntuFixturePath);
@@ -296,6 +300,41 @@ if (existsSync(join(root, sedgewickFixturePath))) {
   };
   sedgewickProfile = true;
 }
+if (existsSync(join(root, sedgewickInputGuideFixturePath))) {
+  check(sedgewickProfile, "SEDGEWICK_INPUT_GUIDANCE_WITHOUT_BASE");
+  const bytes = publicSourceBytes(sedgewickInputGuideFixturePath);
+  check(sha256(bytes) === sedgewickInputGuideFixtureSha256, "SEDGEWICK_INPUT_GUIDANCE_FIXTURE_HASH");
+  const guidance = JSON.parse(bytes);
+  check(guidance.schema === "personal-study-sedgewick-input-guidance.v1"
+    && guidance.baseFixtureSha256 === sedgewickFixtureSha256
+    && Object.keys(guidance.byHost).length === 2
+    && Object.hasOwn(guidance.byHost, "darwin/arm64")
+    && Object.hasOwn(guidance.byHost, "linux/x64"), "SEDGEWICK_INPUT_GUIDANCE_FIXTURE_BINDING");
+  const replacements = [sedgewickPythonRoute];
+  if (host === "darwin/arm64") replacements.push(
+    "study/goodrich-ch4-ex6-harmonic-typescript/index.html",
+    "study/goodrich-ch4-ex6-harmonic/index.html",
+    "study/lehman-ch3-p4/index.html",
+    "study/rosen-de-morgan-javascript/index.html",
+  );
+  const delta = guidance.byHost[host];
+  const normalizedPaths = replacements.filter((path) => Object.hasOwn(editorPins.normalizedStudyCss, path));
+  const files = { ...editorPins.files };
+  check(Object.hasOwn(files, sedgewickPythonBundle) && !Object.hasOwn(files, sedgewickInputGuideBundle)
+    && Object.hasOwn(delta.files, sedgewickInputGuideBundle)
+    && Object.keys(delta.files).length === replacements.length + 1
+    && replacements.every((path) => Object.hasOwn(files, path) && Object.hasOwn(delta.files, path))
+    && Object.keys(delta.normalizedStudyCss).length === normalizedPaths.length
+    && normalizedPaths.every((path) => Object.hasOwn(delta.normalizedStudyCss, path)),
+  "SEDGEWICK_INPUT_GUIDANCE_OUTPUT_SCOPE");
+  delete files[sedgewickPythonBundle];
+  editorPins = {
+    ...editorPins,
+    files: { ...files, ...delta.files },
+    normalizedStudyCss: { ...editorPins.normalizedStudyCss, ...delta.normalizedStudyCss },
+  };
+  sedgewickInputGuideProfile = true;
+}
 const sourceBuild = readFileSync(join(root, "tools/build-study-source.mjs"), "utf8");
 
 check(packageJson.scripts.predev === "node tools/build-study-source.mjs && node tools/build-study-slices13.mjs"
@@ -309,7 +348,8 @@ const publicProjectionPaths = [...fixture.publicProjectionPaths,
   ...(successor ? [...successor.newProjectionPaths, ubuntuFixturePath, rosenFixturePath, typescriptCacheFixturePath, keyboardFixturePath] : []),
   ...(editorPins ? [editorFixturePath] : []),
   ...(joinedProfile ? [...rosenJavaScriptPaths, joinedFixturePath] : []),
-  ...(sedgewickProfile ? [...sedgewickPythonPaths, sedgewickFixturePath] : [])];
+  ...(sedgewickProfile ? [...sedgewickPythonPaths, sedgewickFixturePath] : []),
+  ...(sedgewickInputGuideProfile ? [sedgewickInputGuideFixturePath] : [])];
 check(Array.isArray(publicProjectionPaths)
   && publicProjectionPaths.includes("tools/test-study-source.mjs")
   && publicProjectionPaths.includes("tools/study-goodrich-island-uid.mjs")
@@ -318,7 +358,9 @@ check(Array.isArray(publicProjectionPaths)
 const publicProjection = explicitPublicProjection(publicProjectionPaths)
   .filter((record) => record.path !== "tools/test-study-source.mjs");
 const publicProjectionAggregate = sha256(Buffer.from(publicProjection.map((record) => `${record.sha256}  ${record.path}\n`).join("")));
-const expectedProjection = sedgewickProfile
+const expectedProjection = sedgewickInputGuideProfile
+  ? { count: 167, bytes: 1296978, sha256: "9b1f95cb2262df45b639228ea6e0ee81a6138ac06eeefeb772fc10972f76e521" }
+  : sedgewickProfile
   ? { count: 166, bytes: 1293187, sha256: "1ecaf4e3436f1f93d360ff8a79a77959cc74747a45ad513683d89adbcad42ed3" }
   : joinedProfile
   ? { count: 162, bytes: 1283346, sha256: "4f6ab2f468b332f2005ac0c688bf814c2ee31931bf038aa77c87246c3afaae93" }
@@ -532,9 +574,10 @@ check(sedgewickRoute.includes('href="/study/licenses/lehman-GPL-3.0.txt"')
   && sedgewickRoute.includes('href="/study/licenses/katex-LICENSE.txt"'), "SLICES13_SEDGEWICK_LICENSE_LINKS");
 if (sedgewickProfile) {
   const html = readFileSync(join(outputRoot, sedgewickPythonRoute), "utf8");
+  const componentBundle = sedgewickInputGuideProfile ? sedgewickInputGuideBundle : sedgewickPythonBundle;
   check(sedgewickRoute.includes('href="/study/sedgewick-ch1-s4-ex10-python/"')
     && html.includes('href="/study/sedgewick-ch1-s4-ex10/"')
-    && html.includes(`component-url="/${sedgewickPythonBundle}"`)
+    && html.includes(`component-url="/${componentBundle}"`)
     && html.includes('component-export="SedgewickFirstMatchInteractive"')
     && html.includes('client="visible"')
     && html.includes(`frame-src ${runnerConfig.runnerOrigin}`)
@@ -717,6 +760,7 @@ const receipt = {
   ...(successor ? { typescriptSuccessor: { host, ubuntuOutputPins: Boolean(ubuntuDelta) } } : {}),
   ...(editorPins ? { editorLifecycle: { host, comparison: "exact-bytes", ...(joinedProfile ? { rosenJavaScript: true } : {}) } } : {}),
   ...(sedgewickProfile ? { sedgewickPython: { host, comparison: "exact-bytes" } } : {}),
+  ...(sedgewickInputGuideProfile ? { sedgewickInputGuidance: { host, bundle: sedgewickInputGuideBundle } } : {}),
   output: { files: outputFiles.length, htmlPages: outputFiles.filter((record) => record.path.endsWith(".html")).length, manifestSha256: outputManifestSha256 },
   baseline: { files: fixture.output.fileCount, htmlPages: fixture.output.htmlPages, manifestSha256: fixture.output.manifestSha256 },
   intentionalShellDelta: { studyLink: "/study/", baselinePagesWithStudyLink: fixture.shell.studyLinkBaselinePages, outputPagesWithStudyLink, allOutputPagesWithStudyLink, note: "The existing Study navigation link now points to the new static index; authored headings and ordinary articles were preserved." },
